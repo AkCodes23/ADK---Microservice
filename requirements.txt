@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+google-adk
+pydantic
+python-dotenv
+requests
+prometheus_client
+
+# Testing
+pytest
+pytest-asyncio
+httpx
+
+# Optional: For production
+gunicorn

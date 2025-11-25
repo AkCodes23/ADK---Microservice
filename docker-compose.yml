@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # ADK Microservice
+  adk-service:
+    build: .
+    container_name: adk-microservice
+    ports:
+      - "8080:8080"
+    environment:
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - DEFAULT_MODEL=gemini-2.0-flash-exp
+      - LOG_LEVEL=INFO
+      - API_KEY=${API_KEY:-} # Optional authentication
+      - MAX_REQUESTS_PER_MINUTE=60
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - adk-network
+
+  # Example: Your application using ADK
+  example-app:
+    image: python:3.11-slim
+    container_name: example-app
+    depends_on:
+      adk-service:
+        condition: service_healthy
+    environment:
+      - ADK_SERVICE_URL=http://adk-service:8080
+    volumes:
+      - ./examples:/app/examples
+      - ./client:/app/client
+    working_dir: /app
+    command: >
+      sh -c "pip install requests && 
+             python examples/integration_examples.py"
+    networks:
+      - adk-network
+
+  # Optional: Prometheus for metrics
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - adk-network
+
+networks:
+  adk-network:
+    driver: bridge
+
+volumes:
+  prometheus-data:
