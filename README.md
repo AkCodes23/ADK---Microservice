@@ -213,36 +213,6 @@ kubectl apply -f k8s/deployment.yaml
 docker stack deploy -c docker-compose.yml adk
 ```
 
-## 📁 Project Structure
-
-```
-ADK/
-├── app/
-│   ├── agents/          # Agent implementations
-│   ├── core/            # Core ADK wrapper classes
-│   ├── tools/           # Tool implementations
-│   ├── utils/           # Utilities (logging, etc.)
-│   ├── config.py        # Configuration
-│   └── main.py          # FastAPI app
-├── tests/               # Unit tests
-├── .env.example         # Environment template
-├── Dockerfile           # Container definition
-├── docker-compose.yml   # Multi-container setup
-├── requirements.txt     # Python dependencies
-└── README.md           # This file
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
-
-## 📄 License
-
-MIT License - feel free to use this in your projects!
 
 ## 🔗 Resources
 
