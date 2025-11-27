@@ -30,25 +30,26 @@
          │  │  • CORS                   │    │
          │  └──────────────────────────┘    │
          │  ┌──────────────────────────┐    │
-         │  │   API Endpoints (v2.0)   │    │
+         │  │   API Endpoints (v2.1)   │    │
          │  │  • Agent Operations       │    │
          │  │  • Session Management     │    │
          │  │  • Health & Metrics       │    │
+         │  │  • Registry Management    │    │
+         │  │  • Reasoning API          │    │
          │  └──────────────────────────┘    │
          │  ┌──────────────────────────┐    │
          │  │   Core Services          │    │
          │  │  • Agent Wrapper         │    │
          │  │  • Session Manager       │    │
          │  │  • Tool Registry         │    │
+         │  │  • Agent Registry        │    │
+         │  │  • Reasoning Engine      │    │
          │  └──────────────────────────┘    │
          │  ┌──────────────────────────┐    │
-         │  │   Agents (6)             │    │
-         │  │  • Researcher            │    │
-         │  │  • Code Assistant        │    │
-         │  │  • Data Analyst          │    │
-         │  │  • Search Assistant      │    │
-         │  │  • Coordinator           │    │
-         │  │  • Workflow              │    │
+         │  │   Agents (23+)           │    │
+         │  │  • Auto-discovered       │    │
+         │  │  • Plugin-based          │    │
+         │  │  • Hot-reloadable        │    │
          │  └──────────────────────────┘    │
          └────────────────┬────────────────┘
                           │
@@ -56,9 +57,56 @@
          │     External Services            │
          │  • Google ADK (Gemini)          │
          │  • Prometheus (Metrics)          │
-         │  • Logging Service               │
+         │  • Redis (Sessions/Memory)       │
+         │  • ChromaDB (Vector Store)       │
          └──────────────────────────────────┘
 ```
+
+## New in v2.1: Plugin Architecture & Reasoning
+
+### Agent Registry System
+The new Agent Registry provides a plugin-based architecture for managing agents:
+
+```python
+from app.core.registry import agent_registry, AgentCapability
+
+# List all agents
+agents = agent_registry.list_agents()
+
+# Find agents by capability
+code_agents = agent_registry.find_by_capability(AgentCapability.CODE_GENERATION)
+
+# Get agent metadata
+metadata = agent_registry.get_metadata("reasoning_agent")
+```
+
+### Reasoning Module
+The Thinking Engine provides structured reasoning capabilities:
+
+```python
+from app.core.reasoning import ThinkingEngine, ReasoningStrategy
+
+engine = ThinkingEngine(default_strategy=ReasoningStrategy.CHAIN_OF_THOUGHT)
+
+# Get reasoning-enhanced prompt
+prompt = engine.get_reasoning_prompt("Solve this problem...")
+
+# Create agent with reasoning
+from app.core.agent import create_reasoning_agent
+
+agent = create_reasoning_agent(
+    name="solver",
+    instruction="You solve complex problems",
+    strategy="tree_of_thought"
+)
+```
+
+### Available Reasoning Strategies
+1. **Chain of Thought**: Step-by-step reasoning
+2. **Tree of Thought**: Multiple approach evaluation
+3. **Self-Reflection**: Self-critique and improvement
+4. **Decomposition**: Break complex problems into parts
+5. **Analogical**: Use analogies to guide thinking
 
 ## Microservice Principles
 

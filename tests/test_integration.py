@@ -13,8 +13,9 @@ class TestAPIEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert data["service"] == "Google ADK Microservice"
-        assert data["version"] == "2.0.0"
+        assert data["version"] == "2.1.0"
         assert "agents" in data
+        assert "registered_agents" in data  # New field from registry
     
     def test_health_endpoint(self):
         """Test health check endpoint."""

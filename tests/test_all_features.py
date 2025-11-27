@@ -14,8 +14,8 @@ def print_section(title):
     print(f"  {title}")
     print('='*60)
 
-def test_endpoint(method, endpoint, data=None, description=""):
-    """Test an endpoint and print results."""
+def call_endpoint(method, endpoint, data=None, description=""):
+    """Call an endpoint and print results."""
     url = f"{BASE_URL}{endpoint}"
     print(f"\n{description}")
     print(f"{method} {endpoint}")
@@ -50,15 +50,15 @@ def main():
     
     # Test 1: Root endpoint
     print_section("1. SERVICE INFO")
-    test_endpoint("GET", "/", description="Get service information")
+    call_endpoint("GET", "/", description="Get service information")
     
     # Test 2: Health check
     print_section("2. HEALTH CHECK")
-    test_endpoint("GET", "/health", description="Check service health")
+    call_endpoint("GET", "/health", description="Check service health")
     
     # Test 3: List agents
     print_section("3. LIST AGENTS")
-    agents_data = test_endpoint("GET", "/agents", description="List all available agents")
+    agents_data = call_endpoint("GET", "/agents", description="List all available agents")
     
     if agents_data and 'agents' in agents_data:
         agents = agents_data['agents']
@@ -68,13 +68,13 @@ def main():
         print_section("4. AGENT METADATA")
         if agents:
             for agent_name in agents[:3]:  # Test first 3 agents
-                test_endpoint("GET", f"/agents/{agent_name}", 
+                call_endpoint("GET", f"/agents/{agent_name}", 
                             description=f"Get info for '{agent_name}'")
         
         # Test 5: Run an agent
         print_section("5. RUN AGENT (Simple)")
         if agents:
-            test_endpoint("POST", f"/agents/{agents[0]}/run",
+            call_endpoint("POST", f"/agents/{agents[0]}/run",
                         data={"input_text": "Hello! What can you help me with?"},
                         description=f"Execute agent '{agents[0]}'")
     
@@ -82,7 +82,7 @@ def main():
     print_section("6. SESSION MANAGEMENT")
     
     # Create session
-    session_data = test_endpoint("POST", "/sessions",
+    session_data = call_endpoint("POST", "/sessions",
                                 data={},
                                 description="Create a new session")
     
@@ -91,20 +91,20 @@ def main():
         print(f"\n📝 Session ID: {session_id}")
         
         # Get session info
-        test_endpoint("GET", f"/sessions/{session_id}",
+        call_endpoint("GET", f"/sessions/{session_id}",
                     description="Get session information")
         
         # Run agent with session
         if agents_data and 'agents' in agents_data and agents_data['agents']:
             agent_name = agents_data['agents'][0]
-            test_endpoint("POST", f"/agents/{agent_name}/run",
+            call_endpoint("POST", f"/agents/{agent_name}/run",
                         data={
                             "input_text": "Remember this: my name is Alice",
                             "session_id": session_id
                         },
                         description=f"Run agent with session (message 1)")
             
-            test_endpoint("POST", f"/agents/{agent_name}/run",
+            call_endpoint("POST", f"/agents/{agent_name}/run",
                         data={
                             "input_text": "What's my name?",
                             "session_id": session_id
@@ -112,15 +112,15 @@ def main():
                         description=f"Run agent with session (message 2)")
         
         # Get updated session
-        test_endpoint("GET", f"/sessions/{session_id}",
+        call_endpoint("GET", f"/sessions/{session_id}",
                     description="Get updated session info")
         
         # List all sessions
-        test_endpoint("GET", "/sessions",
+        call_endpoint("GET", "/sessions",
                     description="List all sessions")
         
         # Delete session
-        test_endpoint("DELETE", f"/sessions/{session_id}",
+        call_endpoint("DELETE", f"/sessions/{session_id}",
                     description="Delete the session")
     
     # Test 7: Metrics
@@ -145,9 +145,9 @@ def main():
     
     # Test 8: Error handling
     print_section("8. ERROR HANDLING")
-    test_endpoint("GET", "/agents/nonexistent",
+    call_endpoint("GET", "/agents/nonexistent",
                 description="Test non-existent agent (should fail)")
-    test_endpoint("POST", "/agents/nonexistent/run",
+    call_endpoint("POST", "/agents/nonexistent/run",
                 data={"input_text": "test"},
                 description="Run non-existent agent (should fail)")
     
